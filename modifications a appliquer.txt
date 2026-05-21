@@ -1,0 +1,89 @@
+## Ajouter une progression détaillée sur tous les scans
+
+### Comportement général
+Pour chaque onglet qui effectue un scan, remplacer le loader générique par un système de progression détaillé :
+- Barre de progression avec pourcentage exact (0% → 100%)
+- Texte d'étape en cours en dessous : "Analyse des pilotes audio...", "Lecture du registre...", etc.
+- Durée écoulée depuis le début du scan (ex: "3s")
+- Animation fluide de la barre, transition progressive pas de sauts brutaux
+
+### Par onglet
+
+#### Scan Pilotes
+Étapes découpées avec % associés :
+- 0-15% : "Lecture des pilotes système..."
+- 15-35% : "Analyse des pilotes audio..."
+- 35-55% : "Analyse des pilotes réseau et Bluetooth..."
+- 55-75% : "Analyse des pilotes graphiques..."
+- 75-90% : "Vérification des dates et versions..."
+- 90-100% : "Génération des recommandations..."
+
+#### Scan Stockage
+- 0-10% : "Lecture des partitions disque..."
+- 10-25% : "Analyse des fichiers temporaires Windows..."
+- 25-40% : "Analyse du cache navigateurs..."
+- 40-55% : "Scan des fichiers prefetch..."
+- 55-70% : "Analyse de la corbeille..."
+- 70-85% : "Calcul des plus gros dossiers..."
+- 85-100% : "Calcul de l'espace récupérable..."
+
+#### Scan Démarrage
+- 0-25% : "Lecture du registre HKCU..."
+- 25-50% : "Lecture du registre HKLM..."
+- 50-70% : "Analyse du dossier Startup..."
+- 70-90% : "Identification des programmes..."
+- 90-100% : "Calcul de l'impact sur le démarrage..."
+
+#### Scan Performance
+- 0-20% : "Lecture des processus actifs..."
+- 20-40% : "Mesure de l'utilisation CPU..."
+- 40-60% : "Mesure de l'utilisation RAM..."
+- 60-80% : "Analyse de l'activité disque..."
+- 80-100% : "Identification des processus gourmands..."
+
+#### Scan Réseau
+- 0-30% : "Détection de la connexion..."
+- 30-60% : "Analyse des connexions actives..."
+- 60-85% : "Identification des apps réseau..."
+- 85-100% : "Calcul de la bande passante..."
+
+#### Scan Sécurité
+- 0-25% : "Vérification de Windows Defender..."
+- 25-50% : "Vérification du pare-feu..."
+- 50-75% : "Recherche de mises à jour Windows..."
+- 75-100% : "Analyse des risques détectés..."
+
+#### Scan Gaming
+- 0-25% : "Recherche de Steam..."
+- 25-50% : "Recherche Epic Games et GOG..."
+- 50-75% : "Analyse des jeux installés..."
+- 75-100% : "Calcul des espaces occupés..."
+
+#### Scan Gestionnaire d'applications
+- 0-25% : "Lecture du registre HKLM Uninstall..."
+- 25-50% : "Lecture du registre HKCU Uninstall..."
+- 50-75% : "Analyse des tailles et dates..."
+- 75-100% : "Identification des apps inutilisées..."
+
+#### Scan Dashboard (Scanner tout)
+Afficher une progression globale + détail par module :
+- Barre principale globale 0-100%
+- En dessous : liste de chaque module avec sa propre mini barre et son statut :
+  ⏳ En attente / 🔄 En cours (XX%) / ✅ Terminé
+- Les modules se lancent en parallèle, chacun progresse indépendamment
+
+### Composant réutilisable ScanProgress
+Créer un composant src/components/ui/ScanProgress.jsx :
+- Props : steps (array d'étapes avec label et poids), onComplete (callback)
+- Gère automatiquement la progression entre les étapes
+- Barre de progression fine (8px) couleur var(--accent)
+- Label d'étape en cours : texte secondaire 13px italic
+- Pourcentage affiché à droite de la barre en semibold
+- Chronomètre optionnel affiché discrètement
+
+### Comportement après scan
+- La barre reste visible 1 seconde à 100% avec couleur var(--success)
+- Puis transition douce vers les résultats (fondu 300ms)
+- Afficher en haut des résultats : "Scan terminé en Xs — XX éléments analysés"
+
+Analyse la structure existante, crée le composant ScanProgress, puis intègre-le sur chaque onglet en remplaçant les loaders existants.
