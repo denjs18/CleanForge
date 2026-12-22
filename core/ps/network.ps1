@@ -1,10 +1,16 @@
 param($P)
 Step 10 'Interfaces réseau'
-$adapters = @(Get-NetIPConfiguration -ErrorAction SilentlyContinue | ForEach-Object {
-  $a = $_.NetAdapter
-  @{ name = $_.InterfaceAlias; description = $_.InterfaceDescription; up = ($a.Status -eq 'Up'); speed = [string]$a.LinkSpeed
-     ipv4 = [string](@($_.IPv4Address)[0].IPAddress); gateway = [string](@($_.IPv4DefaultGateway)[0].NextHop)
-     dns = @($_.DNSServer.ServerAddresses | Select-Object -Unique | ForEach-Object { [string]$_ }) }
+# Commandes de base plutôt que Get-NetIPConfiguration, qui échoue quand deux cartes partagent le même index.
+$ips = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue)
+$routes = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric)
+$servers = @(Get-DnsClientServerAddress -ErrorAction SilentlyContinue)
+$adapters = @(Get-NetAdapter -ErrorAction SilentlyContinue | Sort-Object ifIndex | ForEach-Object {
+  $a = $_; $index = $a.ifIndex
+  $ip = $ips | Where-Object { $_.InterfaceIndex -eq $index } | Select-Object -First 1
+  $route = $routes | Where-Object { $_.InterfaceIndex -eq $index } | Select-Object -First 1
+  @{ name = [string]$a.Name; description = [string]$a.InterfaceDescription; up = ([string]$a.Status -eq 'Up'); speed = [string]$a.LinkSpeed
+     ipv4 = [string]$ip.IPAddress; gateway = [string]$route.NextHop
+     dns = @($servers | Where-Object { $_.InterfaceIndex -eq $index } | ForEach-Object { $_.ServerAddresses } | Select-Object -Unique | ForEach-Object { [string]$_ }) }
 })
 Step 45 'Programmes connectés'
 $names = @{}
