@@ -1,0 +1,33 @@
+name: Vérifications
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Analyses et actions sur un vrai Windows
+        run: npm run test:windows
+      - name: Empaquetage
+        if: ${{ !cancelled() }}
+        run: npm run package
+      - name: Parcours de l'application empaquetée
+        if: ${{ !cancelled() }}
+        run: node tests/app.js dist-electron/win-unpacked/CleanForge.exe
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: captures
+          path: captures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CleanForge
+          path: dist-electron/*.exe

@@ -1,45 +1,66 @@
 {
   "name": "cleanforge",
-  "version": "1.0.0",
-  "description": "Outil de maintenance Windows",
+  "version": "2.0.0",
+  "description": "Entretien de Windows : nettoyage, démarrage, performances, matériel et sécurité",
   "main": "main.js",
-  "scripts": {
-    "start": "electron .",
-    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
-    "build": "vite build && electron-builder",
-    "preview": "vite preview"
-  },
-  "keywords": [],
-  "author": "",
+  "private": true,
   "license": "MIT",
-  "dependencies": {
-    "lucide-react": "^1.14.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+  "scripts": {
+    "start": "vite build && electron .",
+    "dev": "concurrently -k \"vite\" \"wait-on http-get://localhost:5173 && cross-env CLEANFORGE_DEV_URL=http://localhost:5173 electron .\"",
+    "build": "vite build",
+    "package": "vite build && electron-builder --win --publish never",
+    "test": "node tests/logic.js",
+    "test:windows": "node tests/windows.js",
+    "test:app": "node tests/app.js"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "concurrently": "^9.1.0",
-    "electron": "^33.2.1",
-    "electron-builder": "^25.1.8",
-    "vite": "^6.0.3",
-    "wait-on": "^8.0.1"
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "lucide-react": "^1.95.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.5",
+    "wait-on": "^9.5.1"
+  },
+  "overrides": {
+    "plist": "^5.0.1",
+    "minimatch": "^11.0.8",
+    "tar": "^8.1.12",
+    "semver": "^7.8.6"
   },
   "build": {
     "appId": "com.cleanforge.app",
     "productName": "CleanForge",
     "files": [
       "dist/**/*",
+      "core/**/*",
+      "assets/**/*",
       "main.js",
       "preload.js",
-      "assets/**/*"
+      "!**/node_modules/**"
     ],
     "win": {
-      "target": "portable",
-      "icon": "assets/logo CleanForge.png"
+      "target": [
+        "portable"
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "portable": {
+      "artifactName": "CleanForge ${version}.exe"
     },
     "directories": {
       "output": "dist-electron"
-    }
+    },
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ]
   }
 }
