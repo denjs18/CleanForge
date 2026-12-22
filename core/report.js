@@ -19,7 +19,7 @@ module.exports = (report, journal) => {
   li span{grid-column:1;color:#4a5866}li em{grid-row:1;grid-column:2;font-style:normal}
   table{width:100%;border-collapse:collapse}td{padding:6px 0;border-top:1px solid #ccd3da}td+td{text-align:right}footer{margin-top:30px;color:#4a5866;font-size:9pt}</style>
   <header><div><h1>Bilan du PC</h1>${esc(day(report.date))}</div><div class="score">${report.score}<small> / 100</small></div></header>
-  ${report.pc ? `<p>${esc([report.pc.maker, report.pc.model].filter(Boolean).join(' '))}<br>${esc(report.pc.os)}, ${esc(report.pc.cpu)}, ${go(report.pc.ram)} de mémoire</p>` : ''}
+  ${report.pc ? `<p>${esc([report.pc.maker, report.pc.model].filter(Boolean).join(' '))}<br>${esc(report.pc.os)}, ${esc(report.pc.cpu)}, ${Math.round(report.pc.ram / 2 ** 30) + ' Go'} de mémoire</p>` : ''}
   ${report.findings.length || errors.length ? '' : '<p><strong>Aucun problème trouvé.</strong></p>'}
   ${list('À traiter', bad)}${list('À améliorer', warn)}
   <h2>Disques</h2><table>${report.volumes.map((v) => `<tr><td>${esc(v.id)} ${esc(v.name || '')}</td><td>${go(v.free)} libres sur ${go(v.size)}</td></tr>`).join('')}</table>
